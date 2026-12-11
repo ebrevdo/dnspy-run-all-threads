@@ -1,0 +1,70 @@
+name: Package plugin
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Fetch dnSpyEx 6.6.0 build references
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'dnSpy-net-win64.zip'
+          $dnSpy = Join-Path $env:RUNNER_TEMP 'dnSpyEx-6.6.0'
+          $url = 'https://github.com/dnSpyEx/dnSpy/releases/download/v6.6.0/dnSpy-net-win64.zip'
+          curl.exe --fail --silent --show-error --location --retry 3 --output $archive $url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expected = '8ed48f165dc355e869f3a0037ad4f9216147f995a5ae0258b296eeef1f73aab0'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'The dnSpyEx archive did not match the release SHA-256.'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $dnSpy
+          "DNSPY_BIN_DIR=$(Join-Path $dnSpy 'bin')" >> $env:GITHUB_ENV
+
+      - name: Build and package
+        shell: pwsh
+        run: dotnet build src/RunAllThreads/RunAllThreads.csproj -c Release -t:PackagePlugin "-p:DnSpyBinDir=$env:DNSPY_BIN_DIR" -p:ContinuousIntegrationBuild=true
+
+      - name: Upload plugin ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: artifacts/RunAllThreads.zip
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: RunAllThreads.zip
+          path: artifacts
+          skip-decompress: true
+
+      - name: Publish GitHub release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/RunAllThreads.zip --verify-tag --generate-notes
