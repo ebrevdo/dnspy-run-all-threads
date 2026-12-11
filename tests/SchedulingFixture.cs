@@ -39,6 +39,25 @@ public static class SchedulingFixture
         return ReplyReady.WaitOne(700) ? reply : -1;
     }
 
+    public static int ThrowException()
+    {
+        throw new InvalidOperationException("Fixture exception.");
+    }
+
+    public static int WaitPastDebuggerTimeout()
+    {
+        Thread.Sleep(4500);
+        return 7319;
+    }
+
+    public static byte[] MakeTestBytes()
+    {
+        var bytes = new byte[256];
+        for (int index = 0; index < bytes.Length; index++)
+            bytes[index] = (byte)index;
+        return bytes;
+    }
+
     private static void ReplyToRequest()
     {
         WorkerReady.Set();

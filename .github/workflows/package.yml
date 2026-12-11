@@ -24,6 +24,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Test byte snapshots
+        run: dotnet run --project tests/ByteSnapshotTests/ByteSnapshotTests.csproj -c Release
+
       - name: Fetch dnSpyEx 6.6.0 build references
         shell: pwsh
         run: |

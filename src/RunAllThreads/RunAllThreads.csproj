@@ -7,13 +7,15 @@
     <Nullable>enable</Nullable>
     <AssemblyName>RunAllThreads.x</AssemblyName>
     <RootNamespace>RunAllThreads</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <PackageOutputDirectory>$(MSBuildProjectDirectory)/../../artifacts</PackageOutputDirectory>
   </PropertyGroup>
 
   <ItemGroup>
     <Reference Include="dnSpy.Contracts.Debugger" HintPath="$(DnSpyBinDir)/dnSpy.Contracts.Debugger.dll" Private="false" />
+    <Reference Include="dnSpy.Contracts.Debugger.DotNet" HintPath="$(DnSpyBinDir)/dnSpy.Contracts.Debugger.DotNet.dll" Private="false" />
     <Reference Include="dnSpy.Contracts.DnSpy" HintPath="$(DnSpyBinDir)/dnSpy.Contracts.DnSpy.dll" Private="false" />
+    <Reference Include="dnSpy.Debugger.DotNet.Metadata" HintPath="$(DnSpyBinDir)/dnSpy.Debugger.DotNet.Metadata.dll" Private="false" />
     <Reference Include="System.ComponentModel.Composition" HintPath="$(DnSpyBinDir)/System.ComponentModel.Composition.dll" Private="false" />
   </ItemGroup>
 
